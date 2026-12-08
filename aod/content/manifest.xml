@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Sol AOD Mechanical Edition
-  First MAML layout prototype. Coordinates are authored on a 1080px-wide
-  canvas and must be checked in Xiaomi's AOD Editor and on-device.
-  Keep this AOD display-only: no buttons, sensors, or intent actions.
+  Sol — Mechanical Edition
+  Reference recreation prototype for Redmi Note 10 / MIUI 12.5.5.
+  Monochrome reference only. Coordinates are authored on a 1080x2400 canvas.
+  Rotation is derived from the live minute variable; no accumulated animation state.
+  This source still requires Xiaomi AOD Editor parsing and physical-device validation.
 -->
 <Aod version="1" frameRate="30" screenWidth="1080">
-    <!-- AOD system animation lifecycle handshake. No entrance animation yet. -->
     <ExternalCommands>
         <Trigger action="init">
             <ExternCommand command="animationState" strPara="'init'" />
@@ -16,71 +16,144 @@
         </Trigger>
     </ExternalCommands>
 
-    <!-- System notification data. MIUI supplies real icons; preview mode
-         uses the system preview behavior where supported. -->
-    <VariableBinders>
-        <ContentProviderBinder name="aodNotifications"
-            uri="content://aod.notification/notifications"
-            columns="pkg" countName="notificationCount">
-            <Variable name="notificationPackages" type="string[]" column="pkg" />
-        </ContentProviderBinder>
-    </VariableBinders>
-
-    <!-- Mechanical dial: restrained graphite rings and fine champagne markers.
-         The dial is intentionally oversized and cropped at the left edge. -->
-    <Circle x="40" y="1050" r="570" strokeColor="#FF343434" weight="7" />
-    <Circle x="40" y="1050" r="545" strokeColor="#FF202020" weight="3" />
-    <Circle x="40" y="1050" r="500" strokeColor="#FF292929" weight="2" />
-    <Circle x="40" y="1050" r="430" strokeColor="#FF242424" weight="2" />
-    <Circle x="40" y="1050" r="24" fillColor="#FF343434" />
-
-    <!-- A restrained set of mechanical spokes. -->
-    <Line x="40" y="480" x1="40" y1="585" strokeColor="#FF383838" weight="5" />
-    <Line x="-363" y="647" x1="-288" y1="722" strokeColor="#FF303030" weight="5" />
-    <Line x="-530" y="1050" x1="-425" y1="1050" strokeColor="#FF383838" weight="5" />
-    <Line x="-363" y="1453" x1="-288" y1="1378" strokeColor="#FF303030" weight="5" />
-    <Line x="40" y="1620" x1="40" y1="1515" strokeColor="#FF383838" weight="5" />
-    <Line x="443" y="1453" x1="368" y1="1378" strokeColor="#FF303030" weight="5" />
-    <Line x="610" y="1050" x1="505" y1="1050" strokeColor="#FF383838" weight="5" />
-    <Line x="443" y="647" x1="368" y1="722" strokeColor="#FF303030" weight="5" />
-
-    <!-- Inner gear rings. -->
-    <Circle x="40" y="1050" r="330" strokeColor="#FF303030" weight="4" />
-    <Circle x="40" y="1050" r="300" strokeColor="#FF1F1F1F" weight="2" />
-    <Circle x="40" y="1050" r="205" strokeColor="#FF303030" weight="3" />
-    <Circle x="40" y="1050" r="18" fillColor="#FF454545" />
-
-    <!-- Main time: gold hour digits and minute capsule. -->
-    <DateTime x="370" y="900" format="hh" size="220"
-        color="#FFC6A15B" bold="true" align="left" alignV="center" />
-    <Rectangle x="370" y="1050" w="300" h="132" cornerRadius="66"
-        fillColor="#FFC6A15B" />
-    <DateTime x="520" y="1116" format="mm" size="104"
-        color="#FF080808" bold="true" align="center" alignV="center" />
-
-    <!-- Date and weekday. -->
-    <DateTime x="370" y="1245" format="EEEE" size="38"
-        color="#FFB7B7B7" align="left" />
-    <DateTime x="370" y="1300" format="d MMMM yyyy" size="34"
-        color="#FF777777" align="left" />
-
-    <!-- Battery indicator: respects the system AOD battery toggle. -->
-    <Group x="370" y="1400" visibility="#battery_enable">
-        <Rectangle x="0" y="0" w="82" h="36" cornerRadius="8"
-            strokeColor="#FF777777" weight="3" />
-        <Rectangle x="84" y="10" w="8" h="16" cornerRadius="3"
-            fillColor="#FF777777" />
-        <Rectangle x="7" y="7" w="0.68*#battery_level" h="22"
-            cornerRadius="4" fillColor="#FFC6A15B" />
-        <Text x="112" y="20" size="30" color="#FFB7B7B7"
-            textExp="#battery_level+'%'" alignV="center" />
+    <!--
+      Rotating mechanical dial. MAML's positive canvas rotation is clockwise.
+      The dial completes 360 degrees per 60 minutes: 6 degrees per minute.
+      The whole dial rotates; all digital information below remains stationary.
+      Xiaomi's low-power AOD refresh cadence may quantise visible updates to minutes.
+    -->
+    <Group name="rotatingDial" x="0" y="0" w="1080" h="2400"
+        pivotX="-82" pivotY="1200" rotation="#minute*6">
+        <Circle x="-82" y="1200" r="520" strokeColor="#FF303030" weight="2" />
+        <Circle x="-82" y="1200" r="392" strokeColor="#FF252525" weight="2" />
+        <Line x="-82.0" y="680.0" x1="-82.0" y1="726.0" strokeColor="#FF777777" weight="3" />
+        <Line x="-27.6" y="682.8" x1="-30.6" y1="710.7" strokeColor="#FF454545" weight="2" />
+        <Line x="26.1" y="691.4" x1="20.3" y1="718.8" strokeColor="#FF454545" weight="2" />
+        <Line x="78.7" y="705.5" x1="70.0" y1="732.1" strokeColor="#FF454545" weight="2" />
+        <Line x="129.5" y="725.0" x1="118.1" y1="750.5" strokeColor="#FF454545" weight="2" />
+        <Line x="178.0" y="749.7" x1="155.0" y1="789.5" strokeColor="#FF777777" weight="3" />
+        <Line x="223.6" y="779.3" x1="207.2" y1="802.0" strokeColor="#FF454545" weight="2" />
+        <Line x="265.9" y="813.6" x1="247.2" y1="834.4" strokeColor="#FF454545" weight="2" />
+        <Line x="304.4" y="852.1" x1="283.6" y1="870.8" strokeColor="#FF454545" weight="2" />
+        <Line x="338.7" y="894.4" x1="316.0" y1="910.8" strokeColor="#FF454545" weight="2" />
+        <Line x="368.3" y="940.0" x1="328.5" y1="963.0" strokeColor="#FF777777" weight="3" />
+        <Line x="393.0" y="988.5" x1="367.5" y1="999.9" strokeColor="#FF454545" weight="2" />
+        <Line x="412.5" y="1039.3" x1="385.9" y1="1048.0" strokeColor="#FF454545" weight="2" />
+        <Line x="426.6" y="1091.9" x1="399.2" y1="1097.7" strokeColor="#FF454545" weight="2" />
+        <Line x="435.2" y="1145.6" x1="407.3" y1="1148.6" strokeColor="#FF454545" weight="2" />
+        <Line x="438.0" y="1200.0" x1="392.0" y1="1200.0" strokeColor="#FF777777" weight="3" />
+        <Line x="435.2" y="1254.4" x1="407.3" y1="1251.4" strokeColor="#FF454545" weight="2" />
+        <Line x="426.6" y="1308.1" x1="399.2" y1="1302.3" strokeColor="#FF454545" weight="2" />
+        <Line x="412.5" y="1360.7" x1="385.9" y1="1352.0" strokeColor="#FF454545" weight="2" />
+        <Line x="393.0" y="1411.5" x1="367.5" y1="1400.1" strokeColor="#FF454545" weight="2" />
+        <Line x="368.3" y="1460.0" x1="328.5" y1="1437.0" strokeColor="#FF777777" weight="3" />
+        <Line x="338.7" y="1505.6" x1="316.0" y1="1489.2" strokeColor="#FF454545" weight="2" />
+        <Line x="304.4" y="1547.9" x1="283.6" y1="1529.2" strokeColor="#FF454545" weight="2" />
+        <Line x="265.9" y="1586.4" x1="247.2" y1="1565.6" strokeColor="#FF454545" weight="2" />
+        <Line x="223.6" y="1620.7" x1="207.2" y1="1598.0" strokeColor="#FF454545" weight="2" />
+        <Line x="178.0" y="1650.3" x1="155.0" y1="1610.5" strokeColor="#FF777777" weight="3" />
+        <Line x="129.5" y="1675.0" x1="118.1" y1="1649.5" strokeColor="#FF454545" weight="2" />
+        <Line x="78.7" y="1694.5" x1="70.0" y1="1667.9" strokeColor="#FF454545" weight="2" />
+        <Line x="26.1" y="1708.6" x1="20.3" y1="1681.2" strokeColor="#FF454545" weight="2" />
+        <Line x="-27.6" y="1717.2" x1="-30.6" y1="1689.3" strokeColor="#FF454545" weight="2" />
+        <Line x="-82.0" y="1720.0" x1="-82.0" y1="1674.0" strokeColor="#FF777777" weight="3" />
+        <Line x="-136.4" y="1717.2" x1="-133.4" y1="1689.3" strokeColor="#FF454545" weight="2" />
+        <Line x="-190.1" y="1708.6" x1="-184.3" y1="1681.2" strokeColor="#FF454545" weight="2" />
+        <Line x="-242.7" y="1694.5" x1="-234.0" y1="1667.9" strokeColor="#FF454545" weight="2" />
+        <Line x="-293.5" y="1675.0" x1="-282.1" y1="1649.5" strokeColor="#FF454545" weight="2" />
+        <Line x="-342.0" y="1650.3" x1="-319.0" y1="1610.5" strokeColor="#FF777777" weight="3" />
+        <Line x="-387.6" y="1620.7" x1="-371.2" y1="1598.0" strokeColor="#FF454545" weight="2" />
+        <Line x="-429.9" y="1586.4" x1="-411.2" y1="1565.6" strokeColor="#FF454545" weight="2" />
+        <Line x="-468.4" y="1547.9" x1="-447.6" y1="1529.2" strokeColor="#FF454545" weight="2" />
+        <Line x="-502.7" y="1505.6" x1="-480.0" y1="1489.2" strokeColor="#FF454545" weight="2" />
+        <Line x="-532.3" y="1460.0" x1="-492.5" y1="1437.0" strokeColor="#FF777777" weight="3" />
+        <Line x="-557.0" y="1411.5" x1="-531.5" y1="1400.1" strokeColor="#FF454545" weight="2" />
+        <Line x="-576.5" y="1360.7" x1="-549.9" y1="1352.0" strokeColor="#FF454545" weight="2" />
+        <Line x="-590.6" y="1308.1" x1="-563.2" y1="1302.3" strokeColor="#FF454545" weight="2" />
+        <Line x="-599.2" y="1254.4" x1="-571.3" y1="1251.4" strokeColor="#FF454545" weight="2" />
+        <Line x="-602.0" y="1200.0" x1="-556.0" y1="1200.0" strokeColor="#FF777777" weight="3" />
+        <Line x="-599.2" y="1145.6" x1="-571.3" y1="1148.6" strokeColor="#FF454545" weight="2" />
+        <Line x="-590.6" y="1091.9" x1="-563.2" y1="1097.7" strokeColor="#FF454545" weight="2" />
+        <Line x="-576.5" y="1039.3" x1="-549.9" y1="1048.0" strokeColor="#FF454545" weight="2" />
+        <Line x="-557.0" y="988.5" x1="-531.5" y1="999.9" strokeColor="#FF454545" weight="2" />
+        <Line x="-532.3" y="940.0" x1="-492.5" y1="963.0" strokeColor="#FF777777" weight="3" />
+        <Line x="-502.7" y="894.4" x1="-480.0" y1="910.8" strokeColor="#FF454545" weight="2" />
+        <Line x="-468.4" y="852.1" x1="-447.6" y1="870.8" strokeColor="#FF454545" weight="2" />
+        <Line x="-429.9" y="813.6" x1="-411.2" y1="834.4" strokeColor="#FF454545" weight="2" />
+        <Line x="-387.6" y="779.3" x1="-371.2" y1="802.0" strokeColor="#FF454545" weight="2" />
+        <Line x="-342.0" y="749.7" x1="-319.0" y1="789.5" strokeColor="#FF777777" weight="3" />
+        <Line x="-293.5" y="725.0" x1="-282.1" y1="750.5" strokeColor="#FF454545" weight="2" />
+        <Line x="-242.7" y="705.5" x1="-234.0" y1="732.1" strokeColor="#FF454545" weight="2" />
+        <Line x="-190.1" y="691.4" x1="-184.3" y1="718.8" strokeColor="#FF454545" weight="2" />
+        <Line x="-136.4" y="682.8" x1="-133.4" y1="710.7" strokeColor="#FF454545" weight="2" />
+        <Line x="-82.0" y="808.0" x1="-82.0" y1="835.0" strokeColor="#FF383838" weight="2" />
+        <Line x="-0.5" y="816.6" x1="-3.4" y1="830.3" strokeColor="#FF383838" weight="1" />
+        <Line x="77.4" y="841.9" x1="71.7" y1="854.7" strokeColor="#FF383838" weight="1" />
+        <Line x="148.4" y="882.9" x1="140.2" y1="894.2" strokeColor="#FF383838" weight="1" />
+        <Line x="209.3" y="937.7" x1="198.9" y1="947.1" strokeColor="#FF383838" weight="1" />
+        <Line x="257.5" y="1004.0" x1="234.1" y1="1017.5" strokeColor="#FF383838" weight="2" />
+        <Line x="290.8" y="1078.9" x1="277.5" y1="1083.2" strokeColor="#FF383838" weight="1" />
+        <Line x="307.9" y="1159.0" x1="293.9" y1="1160.5" strokeColor="#FF383838" weight="1" />
+        <Line x="307.9" y="1241.0" x1="293.9" y1="1239.5" strokeColor="#FF383838" weight="1" />
+        <Line x="290.8" y="1321.1" x1="277.5" y1="1316.8" strokeColor="#FF383838" weight="1" />
+        <Line x="257.5" y="1396.0" x1="234.1" y1="1382.5" strokeColor="#FF383838" weight="2" />
+        <Line x="209.3" y="1462.3" x1="198.9" y1="1452.9" strokeColor="#FF383838" weight="1" />
+        <Line x="148.4" y="1517.1" x1="140.2" y1="1505.8" strokeColor="#FF383838" weight="1" />
+        <Line x="77.4" y="1558.1" x1="71.7" y1="1545.3" strokeColor="#FF383838" weight="1" />
+        <Line x="-0.5" y="1583.4" x1="-3.4" y1="1569.7" strokeColor="#FF383838" weight="1" />
+        <Line x="-82.0" y="1592.0" x1="-82.0" y1="1565.0" strokeColor="#FF383838" weight="2" />
+        <Line x="-163.5" y="1583.4" x1="-160.6" y1="1569.7" strokeColor="#FF383838" weight="1" />
+        <Line x="-241.4" y="1558.1" x1="-235.7" y1="1545.3" strokeColor="#FF383838" weight="1" />
+        <Line x="-312.4" y="1517.1" x1="-304.2" y1="1505.8" strokeColor="#FF383838" weight="1" />
+        <Line x="-373.3" y="1462.3" x1="-362.9" y1="1452.9" strokeColor="#FF383838" weight="1" />
+        <Line x="-421.5" y="1396.0" x1="-398.1" y1="1382.5" strokeColor="#FF383838" weight="2" />
+        <Line x="-454.8" y="1321.1" x1="-441.5" y1="1316.8" strokeColor="#FF383838" weight="1" />
+        <Line x="-471.9" y="1241.0" x1="-457.9" y1="1239.5" strokeColor="#FF383838" weight="1" />
+        <Line x="-471.9" y="1159.0" x1="-457.9" y1="1160.5" strokeColor="#FF383838" weight="1" />
+        <Line x="-454.8" y="1078.9" x1="-441.5" y1="1083.2" strokeColor="#FF383838" weight="1" />
+        <Line x="-421.5" y="1004.0" x1="-398.1" y1="1017.5" strokeColor="#FF383838" weight="2" />
+        <Line x="-373.3" y="937.7" x1="-362.9" y1="947.1" strokeColor="#FF383838" weight="1" />
+        <Line x="-312.4" y="882.9" x1="-304.2" y1="894.2" strokeColor="#FF383838" weight="1" />
+        <Line x="-241.4" y="841.9" x1="-235.7" y1="854.7" strokeColor="#FF383838" weight="1" />
+        <Line x="-163.5" y="816.6" x1="-160.6" y1="830.3" strokeColor="#FF383838" weight="1" />
+        <Text x="-82.0" y="870.0" size="32" color="#FF777777" text="00" align="center" />
+        <Text x="83.0" y="914.2" size="32" color="#FF777777" text="05" align="center" />
+        <Text x="203.8" y="1035.0" size="32" color="#FF777777" text="10" align="center" />
+        <Text x="248.0" y="1200.0" size="32" color="#FF777777" text="15" align="center" />
+        <Text x="203.8" y="1365.0" size="32" color="#FF777777" text="20" align="center" />
+        <Text x="83.0" y="1485.8" size="32" color="#FF777777" text="25" align="center" />
+        <Text x="-82.0" y="1530.0" size="32" color="#FF777777" text="30" align="center" />
+        <Text x="-247.0" y="1485.8" size="32" color="#FF777777" text="35" align="center" />
+        <Text x="-367.8" y="1365.0" size="32" color="#FF777777" text="40" align="center" />
+        <Text x="-412.0" y="1200.0" size="32" color="#FF777777" text="45" align="center" />
+        <Text x="-367.8" y="1035.0" size="32" color="#FF777777" text="50" align="center" />
+        <Text x="-247.0" y="914.2" size="32" color="#FF777777" text="55" align="center" />
     </Group>
 
-    <!-- Notification icons are supplied by the AOD system. -->
-    <Array count="3" indexName="_n" visibility="#notification_enable">
-        <Image x="370+#_n*92" y="1510" w="56" h="56"
-            align="center" alignV="center"
-            srcType="ApplicationIcon" srcExp="@notificationPackages[#_n]"
-            visibility="#_n<#notificationCount" />
-    </Array>
+    <!-- Static time row: upright at all times, independent of dial rotation. -->
+    <DateTime x="30" y="1200" formatExp="ifelse(#time_format,'HH','hh')"
+        size="174" color="#FFFFFFFF" bold="true" />
+
+    <!-- Transparent capsule: fine monochrome outline, no filled panel. -->
+    <Rectangle x="245" y="1200" w="270" h="132" cornerRadius="66"
+        fillColor="#00000000" strokeColor="#FFE2E2E2" weight="3" />
+    <DateTime x="278" y="1200" format="mm" size="70"
+        color="#FFFFFFFF" bold="true" />
+
+    <!-- Date and weekday stay fixed to the right of the capsule. -->
+    <DateTime x="690" y="1170" format="dd MMM yyyy" size="25"
+        color="#FFBDBDBD" />
+    <DateTime x="690" y="1240" format="EEEE" size="29"
+        color="#FFE0E0E0" bold="true" />
+
+    <!-- Small battery indicator near the lower fifth of the display. -->
+    <Group x="500" y="2020" visibility="#battery_enable">
+        <Rectangle x="0" y="0" w="18" h="30" cornerRadius="3"
+            strokeColor="#FF999999" weight="2" />
+        <Rectangle x="5" y="-4" w="8" h="4" fillColor="#FF999999" />
+        <Rectangle x="3" y="3" w="12" h="0.24*#battery_level"
+            fillColor="#FF999999" />
+        <Text x="30" y="16" size="25" color="#FF999999"
+            textExp="#battery_level+'%'" />
+    </Group>
 </Aod>
