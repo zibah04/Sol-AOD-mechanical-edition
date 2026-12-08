@@ -1,0 +1,42 @@
+# Reference Recreation — implementation handover
+
+## Reference asset
+The user-provided recovered reference is the visual authority. It is a 691 × 1536 screenshot. It includes image-viewer/status/navigation chrome around the AOD artwork, so those phone UI controls are not part of the theme. Recreate only the black AOD composition.
+
+## Read of the artwork
+- The main clock composition is horizontally centred around the middle of the display height.
+- The circular minute dial occupies the left side and is intentionally clipped by the display edge.
+- Multiple concentric/radial tick tracks and five-minute labels create the mechanical scale. The marks are very low contrast.
+- The digital time is a horizontal row: oversized hour, then a thin outlined pill containing the smaller minute value.
+- Date and weekday form a separate right-aligned visual block to the right of the capsule.
+- A tiny battery glyph and percentage sit well below the clock, close to the lower fifth of the active artwork.
+- The artwork is monochrome: white primary text, muted grey mechanical marks and secondary text, black background.
+
+## Clock semantics
+The dial represents minute progression through an hour. It rotates clockwise by 6 degrees for every elapsed minute, making one full revolution per hour. The hour/minute readout remains upright and stationary. Date, weekday, and battery are independent stationary data.
+
+Use an absolute angle derived from the current system time. Do not accumulate angle in a variable across frames: deriving it from system time makes wake/restart recovery deterministic. The natural angle is:
+`rotation_degrees = (minute + second / 60) * 6`
+This is the intended mathematical behavior. Whether second-level interpolation is visibly refreshed in low-power AOD must be tested; Xiaomi's documented idle refresh cadence is approximately once per minute for time and once per two minutes for position. Do not burn battery attempting to force a continuous animation loop if the AOD runtime throttles it.
+
+## Implementation architecture
+1. **Rotating artwork layer:** transparent dial-only artwork, centred on its own dial pivot, with rotation computed from system time. No digital text or date may be included in this rotating asset.
+2. **Static layout layer:** hour digits, minute capsule, date, weekday.
+3. **Dynamic data layer:** current system time/date and battery percentage/charging state. Keep data-bound text separate from the dial artwork.
+
+## Work sequence
+1. Replace the obsolete gold prototype geometry and palette.
+2. Create a vector master for the tick tracks and labels, then rasterise to a compact transparent asset only if native MAML primitives cannot reproduce it cleanly.
+3. Confirm the exact supported MAML rotation mechanism and whether a Group or Image pivot behaves correctly in the AOD editor/runtime.
+4. Bind the dial angle to system time; test after screen sleep, wake, and AOD process restart.
+5. Implement static text and battery.
+6. Validate the exported package and install it on the Redmi Note 10.
+
+## Non-negotiable acceptance checks
+- Black background; no gold.
+- Only the dial rotates.
+- Digital time remains level and stationary.
+- The dial advances clockwise and completes one turn per hour.
+- No accumulated-state drift after sleep/restart.
+- No false claim of second-smooth motion unless verified on the phone.
+- No claim of MIUI compatibility until the package has been imported and exercised on the target device.
