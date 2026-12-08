@@ -17,7 +17,7 @@ The dial represents minute progression through an hour. It rotates clockwise by 
 
 Use an absolute angle derived from the current system time. Do not accumulate angle in a variable across frames: deriving it from system time makes wake/restart recovery deterministic. The natural angle is:
 `rotation_degrees = (minute + second / 60) * 6`
-This is the intended mathematical behavior. Whether second-level interpolation is visibly refreshed in low-power AOD must be tested; Xiaomi's documented idle refresh cadence is approximately once per minute for time and once per two minutes for position. Do not burn battery attempting to force a continuous animation loop if the AOD runtime throttles it.
+This is the intended mathematical behavior. Whether second-level interpolation is visibly refreshed in low-power AOD must be tested; Xiaomi's AOD-specific idle policy specifies a one-minute time refresh and a two-minute position shift; MAML cannot override those idle intervals. Generic MAML supports `DateTime.Second`, but the AOD idle policy may still quantise actual updates. Do not force a continuous animation loop to bypass that policy.
 
 ## Implementation architecture
 1. **Rotating artwork layer:** transparent dial-only artwork, centred on its own dial pivot, with rotation computed from system time. No digital text or date may be included in this rotating asset.
@@ -57,3 +57,8 @@ The first live MAML pass now contains:
 Xiaomi's official AOD guidance says the idle AOD system refreshes time once per minute and shifts screen position once every two minutes, and that MAML cannot override those intervals. The source requests second-level updates so the expression can interpolate in a capable preview/runtime, but **continuous second-by-second rotation in actual idle AOD is not yet proven and must not be promised**. On the target phone, the expected minimum reliable behavior may be one discrete angle update per minute.
 
 The group transform, exact font metrics, clipping, text baselines, and final layout still require parsing in Xiaomi's AOD Editor and visual inspection on the Redmi Note 10. Structural XML validation is not equivalent to Xiaomi runtime validation.
+
+
+## Transform implementation correction
+
+The dial container is implemented as a MAML `Layer`, not a plain `Group`, because the documented `Layer` supports pivot/rotation/scale translation updates. It uses `hardware="false"` to avoid an unnecessary off-screen hardware buffer for this simple vector dial. The Xiaomi editor must still confirm that the negative X pivot is handled as expected on the target runtime.
