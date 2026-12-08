@@ -29,7 +29,12 @@ See [the reference recreation specification](docs/REFERENCE-RECREATION.md).
 - `theme/` — full theme integration, only after the AOD works
 
 ## Status
-The existing MAML is an early structural prototype, not a validated package. It previously described a different gold design and must be reconciled with the recovered monochrome reference before being treated as implementation. No compatibility or installability claim is made until Xiaomi-editor export and real-device tests pass.
+- First monochrome MAML implementation is committed on `reference-recreation`.
+- The dial uses a transform-capable `Layer` with a live system-time rotation expression.
+- GitHub Actions validates the XML structure and builds an experimental nested `.mtz` package.
+- Latest experimental package artifact: GitHub Actions run [48008458937](https://github.com/zibah04/Sol-AOD-mechanical-edition/actions/runs/48008458937).
+- **Not yet verified:** Xiaomi AOD Editor parsing, actual MIUI 12.5.5 import/application, dial pivot behavior, and physical idle animation.
+- Do not treat the test artifact as a finished or store-ready AOD until those tests pass.
 
 ## Development order
 1. Reconstruct the reference geometry.
