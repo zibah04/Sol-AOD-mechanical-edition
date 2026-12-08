@@ -1,4 +1,4 @@
-name: Validate AOD source
+name: Validate and package AOD
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  validate:
+  validate-and-package:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -16,3 +16,12 @@ jobs:
           python-version: "3.12"
       - name: Validate MAML source structure
         run: python tests/validate_aod.py
+      - name: Build and verify experimental MTZ package
+        run: python scripts/build_aod_package.py
+      - name: Upload experimental package
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sol-Mechanical-Edition-TEST
+          path: dist/Sol-Mechanical-Edition-TEST.mtz
+          if-no-files-found: error
+          retention-days: 30
