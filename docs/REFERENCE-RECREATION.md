@@ -40,3 +40,20 @@ This is the intended mathematical behavior. Whether second-level interpolation i
 - No accumulated-state drift after sleep/restart.
 - No false claim of second-smooth motion unless verified on the phone.
 - No claim of MIUI compatibility until the package has been imported and exercised on the target device.
+
+
+## First implementation pass (reference-recreation branch)
+
+The first live MAML pass now contains:
+- A separate `rotatingDial` group with two concentric mechanical tracks.
+- 60 outer minute ticks and 30 secondary ticks, plus twelve five-minute labels.
+- A dial pivot at (-82, 1200) on the 1080 × 2400 design canvas.
+- Rotation expression `#minute*6+#second*0.1`, i.e. six degrees per minute with second interpolation whenever the runtime supplies second updates.
+- Static hour/minute readouts and an unfilled outlined capsule outside the rotating group.
+- Live uppercase date and weekday expressions, plus battery level display.
+
+### Important validation boundary
+
+Xiaomi's official AOD guidance says the idle AOD system refreshes time once per minute and shifts screen position once every two minutes, and that MAML cannot override those intervals. The source requests second-level updates so the expression can interpolate in a capable preview/runtime, but **continuous second-by-second rotation in actual idle AOD is not yet proven and must not be promised**. On the target phone, the expected minimum reliable behavior may be one discrete angle update per minute.
+
+The group transform, exact font metrics, clipping, text baselines, and final layout still require parsing in Xiaomi's AOD Editor and visual inspection on the Redmi Note 10. Structural XML validation is not equivalent to Xiaomi runtime validation.
