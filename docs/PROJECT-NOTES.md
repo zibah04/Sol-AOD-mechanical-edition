@@ -14,7 +14,7 @@ Use [REFERENCE-RECREATION.md](REFERENCE-RECREATION.md) as the authoritative brie
 ## Milestone 3 — time and rotation
 Use system time as the source of truth. The dial's angle is 6 degrees per elapsed minute, clockwise, and must be recomputed after wake/restart. The time/date text does not rotate.
 
-Xiaomi's published AOD guidance describes a one-minute time refresh and a two-minute position shift during idle. Therefore, a truly continuous second-by-second sweep while the display is in deep idle is not guaranteed by native MAML. Implement the finest supported minute-based behavior first; verify actual runtime behavior on the target phone before claiming smoother operation.
+Xiaomi's AOD-specific guidance specifies a one-minute time refresh and a two-minute position shift during idle, and says MAML cannot override those idle intervals. Generic MAML supports a `DateTime.Second` updater, but that does not guarantee second-by-second motion in idle AOD. The current expression includes seconds for preview/runtime contexts; physical idle behavior must be measured.
 
 ## Milestone 4 — device testing
 On Redmi Note 10 / MIUI 12.5.5, verify package import, AOD activation, sleep/wake persistence, time formats, date, battery and charging state, burn-in mitigation, memory, and idle drain. Record results; do not claim compatibility before testing.
