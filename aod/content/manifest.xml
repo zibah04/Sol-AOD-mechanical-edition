@@ -22,8 +22,9 @@
       The whole dial rotates; all digital information below remains stationary.
       Xiaomi's low-power AOD refresh cadence may quantise visible updates to minutes.
     -->
-    <Group name="rotatingDial" x="0" y="0" w="1080" h="2400"
-        pivotX="-82" pivotY="1200" rotation="#minute*6+#second*0.1">
+    <Layer name="rotatingDial" x="0" y="0" width="1080" height="2400"
+        pivotX="-82" pivotY="1200" rotation="#minute*6+#second*0.1"
+        hardware="false" updateTranslation="true">
         <Circle x="-82" y="1200" r="520" strokeColor="#FF303030" weight="2" />
         <Circle x="-82" y="1200" r="392" strokeColor="#FF252525" weight="2" />
         <Line x="-82.0" y="680.0" x1="-82.0" y1="726.0" strokeColor="#FF777777" weight="3" />
@@ -128,7 +129,7 @@
         <Text x="-412.0" y="1200.0" size="32" color="#FF777777" text="45" align="center" />
         <Text x="-367.8" y="1035.0" size="32" color="#FF777777" text="50" align="center" />
         <Text x="-247.0" y="914.2" size="32" color="#FF777777" text="55" align="center" />
-    </Group>
+    </Layer>
 
     <!-- Static time row: upright at all times, independent of dial rotation. -->
     <DateTime x="30" y="1200" formatExp="ifelse(#time_format,'HH','hh')"
@@ -151,7 +152,7 @@
         <Rectangle x="0" y="0" w="18" h="30" cornerRadius="3"
             strokeColor="#FF999999" weight="2" />
         <Rectangle x="5" y="-4" w="8" h="4" fillColor="#FF999999" />
-        <Rectangle x="3" y="3" w="12" h="0.24*#battery_level"
+        <Rectangle x="3" y="3+24*(1-#battery_level/100)" w="12" h="24*#battery_level/100"
             fillColor="#FF999999" />
         <Text x="30" y="16" size="25" color="#FF999999"
             textExp="#battery_level+'%'" />
