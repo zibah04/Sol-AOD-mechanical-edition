@@ -6,7 +6,7 @@
   Rotation is derived from the live minute variable; no accumulated animation state.
   This source still requires Xiaomi AOD Editor parsing and physical-device validation.
 -->
-<Aod version="1" frameRate="30" screenWidth="1080">
+<Aod version="1" frameRate="30" screenWidth="1080" useVariableUpdater="Battery,DateTime.Second">
     <ExternalCommands>
         <Trigger action="init">
             <ExternCommand command="animationState" strPara="'init'" />
@@ -23,7 +23,7 @@
       Xiaomi's low-power AOD refresh cadence may quantise visible updates to minutes.
     -->
     <Group name="rotatingDial" x="0" y="0" w="1080" h="2400"
-        pivotX="-82" pivotY="1200" rotation="#minute*6">
+        pivotX="-82" pivotY="1200" rotation="#minute*6+#second*0.1">
         <Circle x="-82" y="1200" r="520" strokeColor="#FF303030" weight="2" />
         <Circle x="-82" y="1200" r="392" strokeColor="#FF252525" weight="2" />
         <Line x="-82.0" y="680.0" x1="-82.0" y1="726.0" strokeColor="#FF777777" weight="3" />
@@ -141,10 +141,10 @@
         color="#FFFFFFFF" bold="true" />
 
     <!-- Date and weekday stay fixed to the right of the capsule. -->
-    <DateTime x="690" y="1170" format="dd MMM yyyy" size="25"
-        color="#FFBDBDBD" />
-    <DateTime x="690" y="1240" format="EEEE" size="29"
-        color="#FFE0E0E0" bold="true" />
+    <Text x="690" y="1170" size="25" color="#FFBDBDBD"
+        textExp="strToUpperCase(formatDate('dd MMM yyyy',#time_sys))" />
+    <Text x="690" y="1240" size="29" color="#FFE0E0E0" bold="true"
+        textExp="strToUpperCase(formatDate('EEEE',#time_sys))" />
 
     <!-- Small battery indicator near the lower fifth of the display. -->
     <Group x="500" y="2020" visibility="#battery_enable">
